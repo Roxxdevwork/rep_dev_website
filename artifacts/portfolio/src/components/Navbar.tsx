@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
+import { Sun, Moon } from "lucide-react";
+import { useTheme } from "../contexts/ThemeContext";
 
 export const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
+  const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -53,8 +56,16 @@ export const Navbar = () => {
           ))}
         </nav>
 
-        {/* CTA */}
-        <div className="hidden md:block">
+        {/* CTA + Theme Toggle */}
+        <div className="hidden md:flex items-center gap-3">
+          <button
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            data-testid="button-theme-toggle"
+            className="w-9 h-9 flex items-center justify-center rounded-md border border-slate-700 text-slate-400 hover:text-cyan-400 hover:border-cyan-400/50 transition-all duration-200 hover:shadow-[0_0_12px_rgba(6,182,212,0.3)]"
+          >
+            {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
           <a
             href="#contact"
             className="px-5 py-2 rounded-md font-medium text-sm text-cyan-400 neon-border hover:bg-cyan-400/10 transition-colors inline-block"

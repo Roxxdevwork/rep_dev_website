@@ -10,7 +10,7 @@ import { Footer } from "../components/Footer";
 
 export default function Home() {
   return (
-    <div className="bg-slate-950 text-slate-50 min-h-screen font-sans selection:bg-cyan-500/30 selection:text-cyan-200">
+    <div className="bg-background text-foreground min-h-screen font-sans transition-colors duration-300 selection:bg-cyan-500/30 selection:text-cyan-200">
       <Navbar />
       <main>
         <HeroSection />
