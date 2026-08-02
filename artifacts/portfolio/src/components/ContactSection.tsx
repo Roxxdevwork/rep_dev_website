@@ -1,27 +1,47 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { Send, Github, Linkedin, Twitter } from "lucide-react";
+import { Send, Github, Linkedin, Twitter, AlertCircle } from "lucide-react";
+
+const API_BASE = import.meta.env.VITE_API_URL ?? "";
 
 export const ContactSection = () => {
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    // Mock submission
-    setTimeout(() => {
-      setIsSubmitting(false);
+    setError(null);
+
+    try {
+      const res = await fetch(`${API_BASE}/api/contact`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(
+          (data as { error?: string }).error ?? "Something went wrong. Please try again.",
+        );
+      }
+
       setSubmitted(true);
       setFormData({ name: "", email: "", message: "" });
-    }, 1500);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <section id="contact" className="py-24 relative" data-testid="section-contact">
       <div className="max-w-4xl mx-auto px-6">
-        
+
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
             Let's build the <span className="text-gradient">future.</span>
@@ -31,7 +51,7 @@ export const ContactSection = () => {
 
         <div className="glass-panel p-8 md:p-12 rounded-2xl relative">
           {submitted ? (
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               className="text-center py-12"
@@ -42,7 +62,7 @@ export const ContactSection = () => {
               </div>
               <h3 className="text-2xl font-bold text-white mb-2">Message Received</h3>
               <p className="text-slate-400">I'll get back to you shortly.</p>
-              <button 
+              <button
                 onClick={() => setSubmitted(false)}
                 className="mt-6 text-sm text-cyan-400 hover:text-cyan-300"
               >
@@ -92,14 +112,40 @@ export const ContactSection = () => {
                   data-testid="input-message"
                 />
               </div>
+
+              {/* Error banner */}
+              {error && (
+                <motion.div
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="flex items-start gap-3 px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm"
+                  data-testid="contact-error"
+                >
+                  <AlertCircle size={16} className="mt-0.5 shrink-0" />
+                  <span>{error}</span>
+                </motion.div>
+              )}
+
               <button
                 type="submit"
                 disabled={isSubmitting}
                 className="w-full py-4 rounded-lg bg-white text-slate-950 font-bold text-lg hover:bg-cyan-400 hover:shadow-[0_0_20px_rgba(6,182,212,0.4)] transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2 group"
                 data-testid="button-submit-contact"
               >
-                {isSubmitting ? "Sending..." : "Send Message"}
-                {!isSubmitting && <Send size={18} className="group-hover:translate-x-1 transition-transform" />}
+                {isSubmitting ? (
+                  <>
+                    <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24" fill="none">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                    </svg>
+                    Sending…
+                  </>
+                ) : (
+                  <>
+                    Send Message
+                    <Send size={18} className="group-hover:translate-x-1 transition-transform" />
+                  </>
+                )}
               </button>
             </form>
           )}
