@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Fullstack & AI Portfolio"
+description = "A premium, dark-mode personal portfolio website for a prominent Fullstack Developer specializing in React.js, TypeScript, and Next.js, with an AI DevOps Forward Deploy certificate. Features a glassmorphic navbar, animated hero, tech stack grid, AI/DevOps highlight section, project cards, career timeline, and contact form."
+version = "1.0.0"
+id = "artifacts/portfolio"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21113
+
+[services.development]
+run = "pnpm --filter @workspace/portfolio run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/portfolio", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/portfolio/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21113"
+BASE_PATH = "/"
